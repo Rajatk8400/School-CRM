@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School CRM System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+
+  <div class="flex h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar"
+      class="bg-indigo-800 text-white p-6 fixed h-full w-64 transform -translate-x-full md:translate-x-0 transition-transform duration-300 z-50">
+      <h1 class="text-2xl font-bold mb-6">School CRM</h1>
+      <nav>
+        <ul class="space-y-2">
+          <li><a href="#dashboard" class="nav-link block py-2 px-4 hover:bg-indigo-700 rounded">Dashboard</a></li>
+          <li><a href="#students" class="nav-link block py-2 px-4 hover:bg-indigo-700 rounded">Students</a></li>
+          <li><a href="#staff" class="nav-link block py-2 px-4 hover:bg-indigo-700 rounded">Staff & Teachers</a></li>
+          <li><a href="#admissions" class="nav-link block py-2 px-4 hover:bg-indigo-700 rounded">Admissions</a></li>
+          <li><a href="#fees" class="nav-link block py-2 px-4 hover:bg-indigo-700 rounded">Fees</a></li>
+          <li><a href="#leaves" class="nav-link block py-2 px-4 hover:bg-indigo-700 rounded">Leaves</a></li>
+          <li><a href="#transport" class="nav-link block py-2 px-4 hover:bg-indigo-700 rounded">Transport</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Mobile Menu Button -->
+    <button id="menu-btn"
+      class="md:hidden fixed top-4 left-4 bg-indigo-800 text-white p-2 rounded z-50 focus:outline-none focus:ring">
+      ☰
+    </button>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-64 p-6 overflow-y-auto">
+      <section id="dashboard" class="section">
+        <h2 class="text-3xl font-bold mb-6">Dashboard</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div class="bg-white p-4 rounded shadow">
+            <h3 class="text-xl">Students</h3>
+            <p id="student-count" class="text-3xl font-bold">0</p>
+          </div>
+          <div class="bg-white p-4 rounded shadow">
+            <h3 class="text-xl">Staff/Teachers</h3>
+            <p id="staff-count" class="text-3xl font-bold">0</p>
+          </div>
+          <div class="bg-white p-4 rounded shadow">
+            <h3 class="text-xl">Pending Leaves</h3>
+            <p id="pending-leaves" class="text-3xl font-bold">0</p>
+          </div>
+          <div class="bg-white p-4 rounded shadow">
+            <h3 class="text-xl">Pending Fees</h3>
+            <p id="pending-fees" class="text-3xl font-bold">$0</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white p-4 rounded shadow">
+            <canvas id="attendance-chart"></canvas>
+          </div>
+          <div class="bg-white p-4 rounded shadow">
+            <canvas id="fees-chart"></canvas>
+          </div>
+        </div>
+      </section>
+
+            <section id="students" class="section hidden">
+                <h2 class="text-3xl font-bold mb-6">Student Management</h2>
+                <button id="add-student-btn" class="bg-green-500 text-white px-4 py-2 rounded mb-4">Add Student</button>
+                <table class="w-full bg-white shadow rounded table-auto">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-2">ID</th>
+                            <th class="p-2">Name</th>
+                            <th class="p-2">Class</th>
+                            <th class="p-2">Roll No</th>
+                            <th class="p-2">Section</th>
+                            <th class="p-2">Class Teacher</th>
+                            <th class="p-2">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-table"></tbody>
+                </table>
+                <!-- Attendance Marking -->
+                <div class="mt-8">
+                    <h3 class="text-2xl mb-4">Mark Attendance</h3>
+                    <input type="date" id="attendance-date" class="border p-2 mr-2">
+                    <button id="mark-attendance-btn" class="bg-blue-500 text-white px-4 py-2 rounded">Mark for All</button>
+                    <div id="attendance-form" class="mt-4"></div>
+                </div>
+                <!-- Course Enrollment -->
+                <div class="mt-8">
+                    <h3 class="text-2xl mb-4">Course Enrollment</h3>
+                    <select id="enroll-student-id" class="border p-2 mr-2"></select>
+                    <input type="text" id="enroll-course" placeholder="Course Name" class="border p-2 mr-2">
+                    <button id="enroll-course-btn" class="bg-blue-500 text-white px-4 py-2 rounded">Enroll</button>
+                </div>
+            </section>
+
+            <section id="staff" class="section hidden">
+                <h2 class="text-3xl font-bold mb-6">Staff & Teacher Management</h2>
+                <button id="add-staff-btn" class="bg-green-500 text-white px-4 py-2 rounded mb-4 mr-2">Add Staff</button>
+                <button id="add-teacher-btn" class="bg-green-500 text-white px-4 py-2 rounded mb-4">Add Teacher</button>
+                <table class="w-full bg-white shadow rounded table-auto">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-2">ID</th>
+                            <th class="p-2">Name</th>
+                            <th class="p-2">Type</th>
+                            <th class="p-2">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staff-table"></tbody>
+                </table>
+                <!-- Staff Attendance -->
+                <div class="mt-8">
+                    <h3 class="text-2xl mb-4">Mark Staff/Teacher Attendance</h3>
+                    <input type="date" id="staff-attendance-date" class="border p-2 mr-2">
+                    <button id="mark-staff-attendance-btn" class="bg-blue-500 text-white px-4 py-2 rounded">Mark for All</button>
+                    <div id="staff-attendance-form" class="mt-4"></div>
+                </div>
+            </section>
+
+            <section id="admissions" class="section hidden">
+                <h2 class="text-3xl font-bold mb-6">Admission System</h2>
+                <form id="admission-form" class="bg-white p-6 rounded shadow mb-8">
+                    <input type="text" id="adm-name" placeholder="Student Name" class="border p-2 mb-4 w-full">
+                    <input type="text" id="adm-father-name" placeholder="Father's Name" class="border p-2 mb-4 w-full">
+                    <textarea id="adm-address" placeholder="Address" class="border p-2 mb-4 w-full"></textarea>
+                    <input type="tel" id="adm-mobile" placeholder="Mobile Number" class="border p-2 mb-4 w-full">
+                    <input type="text" id="adm-last-school" placeholder="Last School" class="border p-2 mb-4 w-full">
+                    <input type="text" id="adm-class" placeholder="Admission Class" class="border p-2 mb-4 w-full">
+                    <input type="email" id="adm-email" placeholder="Email" class="border p-2 mb-4 w-full">
+                    <input type="number" id="adm-fee" placeholder="Admission Fee Paid" class="border p-2 mb-4 w-full">
+                    <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded">Submit Admission</button>
+                </form>
+                <table class="w-full bg-white shadow rounded table-auto">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-2">ID</th>
+                            <th class="p-2">Name</th>
+                            <th class="p-2">Class</th>
+                            <th class="p-2">Status</th>
+                            <th class="p-2">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admission-table"></tbody>
+                </table>
+            </section>
+
+            <section id="fees" class="section hidden">
+                <h2 class="text-3xl font-bold mb-6">Fee Management</h2>
+                <div class="mb-8">
+                    <select id="fee-student-id" class="border p-2 mr-2"></select>
+                    <input type="number" id="fee-amount" placeholder="Amount Paid" class="border p-2 mr-2">
+                    <button id="pay-fee-btn" class="bg-green-500 text-white px-4 py-2 rounded">Record Payment</button>
+                </div>
+                <table class="w-full bg-white shadow rounded table-auto">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-2">Student ID</th>
+                            <th class="p-2">Name</th>
+                            <th class="p-2">Total</th>
+                            <th class="p-2">Paid</th>
+                            <th class="p-2">Pending</th>
+                            <th class="p-2">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fee-table"></tbody>
+                </table>
+                <div class="mt-8">
+                    <h3 class="text-2xl mb-4">Fee Reports</h3>
+                    <button id="generate-report-btn" class="bg-blue-500 text-white px-4 py-2 rounded">Generate Report</button>
+                    <div id="fee-report" class="mt-4"></div>
+                </div>
+            </section>
+
+            <section id="leaves" class="section hidden">
+                <h2 class="text-3xl font-bold mb-6">Leave Management</h2>
+                <form id="leave-form" class="bg-white p-6 rounded shadow mb-8">
+                    <select id="leave-type" class="border p-2 mb-4 w-full">
+                        <option value="student">Student</option>
+                        <option value="staff">Staff</option>
+                        <option value="teacher">Teacher</option>
+                    </select>
+                    <select id="leave-user-id" class="border p-2 mb-4 w-full"></select>
+                    <input type="date" id="leave-from" class="border p-2 mb-4 w-full">
+                    <input type="date" id="leave-to" class="border p-2 mb-4 w-full">
+                    <textarea id="leave-reason" placeholder="Reason" class="border p-2 mb-4 w-full"></textarea>
+                    <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded">Submit Leave</button>
+                </form>
+                <table class="w-full bg-white shadow rounded table-auto">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-2">ID</th>
+                            <th class="p-2">Type</th>
+                            <th class="p-2">User</th>
+                            <th class="p-2">From</th>
+                            <th class="p-2">To</th>
+                            <th class="p-2">Status</th>
+                            <th class="p-2">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leave-table"></tbody>
+                </table>
+            </section>
+
+            <section id="transport" class="section hidden">
+                <h2 class="text-3xl font-bold mb-6">Bus & Transport Management</h2>
+                <button id="add-bus-btn" class="bg-green-500 text-white px-4 py-2 rounded mb-4">Add Bus Route</button>
+                <table class="w-full bg-white shadow rounded table-auto">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-2">ID</th>
+                            <th class="p-2">Route</th>
+                            <th class="p-2">Students</th>
+                            <th class="p-2">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bus-table"></tbody>
+                </table>
+                <div class="mt-8">
+                    <h3 class="text-2xl mb-4">Assign Student to Bus</h3>
+                    <select id="assign-bus-id" class="border p-2 mr-2"></select>
+                    <select id="assign-student-id" class="border p-2 mr-2"></select>
+                    <button id="assign-bus-btn" class="bg-blue-500 text-white px-4 py-2 rounded">Assign</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal -->
+  <div id="modal"
+  class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+  <div id="modal-content" class="bg-white p-6 rounded shadow-lg w-11/12 md:w-1/2"></div>
+</div>
+
+    <script>
+        // Ensure DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // Data Storage
+            let db = localStorage.getItem('schoolCRM') ? JSON.parse(localStorage.getItem('schoolCRM')) : {
+                students: [],
+                teachers: [],
+                staff: [],
+                admissions: [],
+                leaves: [],
+                buses: [],
+                nextId: 1
+            };
+
+            function saveDB() {
+                localStorage.setItem('schoolCRM', JSON.stringify(db));
+            }
+
+            // Utility Functions
+            function getUserName(type, id) {
+                let users = type === 'student' ? db.students : type === 'teacher' ? db.teachers : db.staff;
+                let user = users.find(u => u.id === id);
+                return user ? user.name : 'Unknown';
+            }
+
+            function showModal(content) {
+                const modalContent = document.getElementById('modal-content');
+                if (modalContent) {
+                    modalContent.innerHTML = content;
+                    document.getElementById('modal').classList.remove('hidden');
+                }
+            }
+
+            function hideModal() {
+                const modal = document.getElementById('modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                }
+            }
+
+            // Navigation
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    const target = link.getAttribute('href').substring(1);
+                    sections.forEach(sec => sec.classList.add('hidden'));
+                    const section = document.getElementById(target);
+                    if (section) {
+                        section.classList.remove('hidden');
+                        if (target === 'dashboard') renderDashboard();
+                        if (target === 'students') renderStudents();
+                        if (target === 'staff') renderStaff();
+                        if (target === 'admissions') renderAdmissions();
+                        if (target === 'fees') renderFees();
+                        if (target === 'leaves') renderLeaves();
+                        if (target === 'transport') renderTransport();
+                    }
+                });
+            });
+
+            // Dashboard
+            function renderDashboard() {
+                const studentCount = document.getElementById('student-count');
+                const staffCount = document.getElementById('staff-count');
+                const pendingLeaves = document.getElementById('pending-leaves');
+                const pendingFees = document.getElementById('pending-fees');
+                if (studentCount) studentCount.textContent = db.students.length;
+                if (staffCount) staffCount.textContent = db.teachers.length + db.staff.length;
+                if (pendingLeaves) pendingLeaves.textContent = db.leaves.filter(l => l.status === 'pending').length;
+                if (pendingFees) {
+                    let totalPending = db.students.reduce((sum, s) => sum + (s.fees.total - s.fees.paid), 0);
+                    pendingFees.textContent = `$${totalPending}`;
+                }
+
+                // Attendance Chart
+                let totalDays = 30;
+                let avgPresence = db.students.reduce((sum, s) => {
+                    let pres = Object.values(s.attendance).filter(a => a === 'present').length;
+                    return sum + (pres / totalDays);
+                }, 0) / db.students.length * 100 || 0;
+                const attendanceChart = document.getElementById('attendance-chart');
+                if (attendanceChart) {
+                    new Chart(attendanceChart, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Present', 'Absent'],
+                            datasets: [{ data: [avgPresence, 100 - avgPresence], backgroundColor: ['#4CAF50', '#F44336'] }]
+                        },
+                        options: { title: { display: true, text: 'Average Attendance' } }
+                    });
+                }
+
+                // Fees Chart
+                let totalFees = db.students.reduce((sum, s) => sum + s.fees.total, 0);
+                let paidFees = db.students.reduce((sum, s) => sum + s.fees.paid, 0);
+                const feesChart = document.getElementById('fees-chart');
+                if (feesChart) {
+                    new Chart(feesChart, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Paid', 'Pending'],
+                            datasets: [{ data: [paidFees, totalFees - paidFees], backgroundColor: ['#2196F3', '#FF9800'] }]
+                        },
+                        options: { title: { display: true, text: 'Fees Status' } }
+                    });
+                }
+            }
+
+            // Student Management
+            function renderStudents() {
+                const table = document.getElementById('student-table');
+                if (table) {
+                    table.innerHTML = '';
+                    db.students.forEach(student => {
+                        const row = `<tr>
+                            <td class="p-2">${student.id}</td>
+                            <td class="p-2">${student.name}</td>
+                            <td class="p-2">${student.class}</td>
+                            <td class="p-2">${student.rollNo || '-'}</td>
+                            <td class="p-2">${student.section || '-'}</td>
+                            <td class="p-2">${student.classTeacher || '-'}</td>
+                            <td class="p-2">
+                                <button onclick="editStudent(${student.id})" class="bg-yellow-500 text-white px-2 py-1 rounded mr-1">Edit</button>
+                                <button onclick="deleteStudent(${student.id})" class="bg-red-500 text-white px-2 py-1 rounded mr-1">Delete</button>
+                                <button onclick="viewAttendance(${student.id})" class="bg-blue-500 text-white px-2 py-1 rounded mr-1">Attendance</button>
+                                <button onclick="viewFees(${student.id})" class="bg-green-500 text-white px-2 py-1 rounded mr-1">Fees</button>
+                                <button onclick="viewCourses(${student.id})" class="bg-purple-500 text-white px-2 py-1 rounded">Courses</button>
+                            </td>
+                        </tr>`;
+                        table.innerHTML += row;
+                    });
+                }
+
+                const enrollSelect = document.getElementById('enroll-student-id');
+                if (enrollSelect) {
+                    enrollSelect.innerHTML = db.students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+                }
+            }
+
+            const addStudentBtn = document.getElementById('add-student-btn');
+            if (addStudentBtn) {
+                addStudentBtn.addEventListener('click', () => {
+                    showModal(`
+                        <h3 class="text-xl mb-4">Add Student</h3>
+                        <form id="student-form">
+                            <input type="text" id="student-name" placeholder="Name" class="border p-2 mb-4 w-full" required>
+                            <input type="text" id="student-class" placeholder="Class" class="border p-2 mb-4 w-full" required>
+                            <input type="text" id="student-roll-no" placeholder="Roll Number" class="border p-2 mb-4 w-full">
+                            <input type="text" id="student-section" placeholder="Section" class="border p-2 mb-4 w-full">
+                            <select id="student-class-teacher" class="border p-2 mb-4 w-full">
+                                <option value="">Select Class Teacher</option>
+                                ${db.teachers.map(t => `<option value="${t.name}">${t.name}</option>`).join('')}
+                            </select>
+                            <input type="number" id="student-fees-total" placeholder="Total Fees" class="border p-2 mb-4 w-full" required>
+                            <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded">Save</button>
+                            <button type="button" onclick="hideModal()" class="bg-gray-500 text-white px-4 py-2 rounded ml-2">Cancel</button>
+                        </form>
+                    `);
+                    const studentForm = document.getElementById('student-form');
+                    if (studentForm) {
+                        studentForm.addEventListener('submit', e => {
+                            e.preventDefault();
+                            const name = document.getElementById('student-name').value;
+                            const cls = document.getElementById('student-class').value;
+                            const rollNo = document.getElementById('student-roll-no').value;
+                            const section = document.getElementById('student-section').value;
+                            const classTeacher = document.getElementById('student-class-teacher').value;
+                            const totalFees = parseFloat(document.getElementById('student-fees-total').value);
+                            db.students.push({
+                                id: db.nextId++,
+                                name,
+                                class: cls,
+                                rollNo,
+                                section,
+                                classTeacher,
+                                attendance: {},
+                                fees: { total: totalFees, paid: 0, payments: [] },
+                                courses: [],
+                                busRoute: null
+                            });
+                            saveDB();
+                            hideModal();
+                            renderStudents();
+                        });
+                    }
+                });
+            }
+
+            function editStudent(id) {
+                const student = db.students.find(s => s.id === id);
+                if (student) {
+                    showModal(`
+                        <h3 class="text-xl mb-4">Edit Student</h3>
+                        <form id="edit-student-form">
+                            <input type="text" id="edit-student-name" value="${student.name}" class="border p-2 mb-4 w-full" required>
+                            <input type="text" id="edit-student-class" value="${student.class}" class="border p-2 mb-4 w-full" required>
+                            <input type="text" id="edit-student-roll-no" value="${student.rollNo || ''}" class="border p-2 mb-4 w-full">
+                            <input type="text" id="edit-student-section" value="${student.section || ''}" class="border p-2 mb-4 w-full">
+                            <select id="edit-student-class-teacher" class="border p-2 mb-4 w-full">
+                                <option value="">Select Class Teacher</option>
+                                ${db.teachers.map(t => `<option value="${t.name}" ${t.name === student.classTeacher ? 'selected' : ''}>${t.name}</option>`).join('')}
+                            </select>
+                            <input type="number" id="edit-student-fees-total" value="${student.fees.total}" class="border p-2 mb-4 w-full" required>
+                            <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded">Save</button>
+                            <button type="button" onclick="hideModal()" class="bg-gray-500 text-white px-4 py-2 rounded ml-2">Cancel</button>
+                        </form>
+                    `);
+                    const editStudentForm = document.getElementById('edit-student-form');
+                    if (editStudentForm) {
+                        editStudentForm.addEventListener('submit', e => {
+                            e.preventDefault();
+                            student.name = document.getElementById('edit-student-name').value;
+                            student.class = document.getElementById('edit-student-class').value;
+                            student.rollNo = document.getElementById('edit-student-roll-no').value;
+                            student.section = document.getElementById('edit-student-section').value;
+                            student.classTeacher = document.getElementById('edit-student-class-teacher').value;
+                            student.fees.total = parseFloat(document.getElementById('edit-student-fees-total').value);
+                            saveDB();
+                            hideModal();
+                            renderStudents();
+                        });
+                    }
+                }
+            }
+
+            function deleteStudent(id) {
+                if (confirm('Delete student?')) {
+                    db.students = db.students.filter(s => s.id !== id);
+                    saveDB();
+                    renderStudents();
+                }
+            }
+
+            function viewAttendance(id) {
+                const student = db.students.find(s => s.id === id);
+                if (student) {
+                    let attList = Object.entries(student.attendance).map(([date, status]) => `<p>${date}: ${status}</p>`).join('');
+                    showModal(`<h3>Attendance for ${student.name}</h3>${attList}`);
+                }
+            }
+
+            function viewFees(id) {
+                const student = db.students.find(s => s.id === id);
+                if (student) {
+                    let payList = student.fees.payments.map(p => `<p>${p.date}: $${p.amount}</p>`).join('');
+                    showModal(`<h3>Fees for ${student.name}</h3><p>Total: $${student.fees.total}</p><p>Paid: $${student.fees.paid}</p><p>Pending: $${student.fees.total - student.fees.paid}</p><h4>Payments:</h4>${payList}`);
+                }
+            }
+
+            function viewCourses(id) {
+                const student = db.students.find(s => s.id === id);
+                if (student) {
+                    let courseList = student.courses.map(c => `<p>${c.name}: ${c.progress}%</p><button onclick="updateProgress(${id}, '${c.name}')">Update Progress</button>`).join('');
+                    showModal(`<h3>Courses for ${student.name}</h3>${courseList}`);
+                }
+            }
+
+            window.updateProgress = function(id, courseName) {
+                const progress = prompt('Enter new progress (0-100)');
+                const student = db.students.find(s => s.id === id);
+                if (student) {
+                    const course = student.courses.find(c => c.name === courseName);
+                    if (course) {
+                        course.progress = parseInt(progress);
+                        saveDB();
+                        hideModal();
+                        viewCourses(id);
+                    }
+                }
+            }
+
+            // Mark Attendance
+            const markAttendanceBtn = document.getElementById('mark-attendance-btn');
+            if (markAttendanceBtn) {
+                markAttendanceBtn.addEventListener('click', () => {
+                    const date = document.getElementById('attendance-date').value;
+                    if (!date) return alert('Select date');
+                    let form = '';
+                    db.students.forEach(s => {
+                        form += `<div><label>${s.name}</label><select id="att-${s.id}"><option value="present">Present</option><option value="absent">Absent</option></select></div>`;
+                    });
+                    form += `<button onclick="saveAttendance('${date}')">Save</button>`;
+                    const attendanceForm = document.getElementById('attendance-form');
+                    if (attendanceForm) attendanceForm.innerHTML = form;
+                });
+            }
+
+            window.saveAttendance = function(date) {
+                db.students.forEach(s => {
+                    const select = document.getElementById(`att-${s.id}`);
+                    if (select) s.attendance[date] = select.value;
+                });
+                saveDB();
+                const attendanceForm = document.getElementById('attendance-form');
+                if (attendanceForm) attendanceForm.innerHTML = '';
+            }
+
+            // Enroll Course
+            const enrollCourseBtn = document.getElementById('enroll-course-btn');
+            if (enrollCourseBtn) {
+                enrollCourseBtn.addEventListener('click', () => {
+                    const id = parseInt(document.getElementById('enroll-student-id').value);
+                    const course = document.getElementById('enroll-course').value;
+                    const student = db.students.find(s => s.id === id);
+                    if (student && !student.courses.find(c => c.name === course)) {
+                        student.courses.push({ name: course, progress: 0 });
+                        saveDB();
+                        alert('Enrolled');
+                    } else {
+                        alert('Already enrolled');
+                    }
+                });
+            }
+
+            // Staff & Teacher Management
+            function renderStaff() {
+                const table = document.getElementById('staff-table');
+                if (table) {
+                    table.innerHTML = '';
+                    [...db.staff, ...db.teachers].forEach(user => {
+                        const type = db.staff.includes(user) ? 'Staff' : 'Teacher';
+                        const row = `<tr>
+                            <td class="p-2">${user.id}</td>
+                            <td class="p-2">${user.name}</td>
+                            <td class="p-2">${type}</td>
+                            <td class="p-2">
+                                <button onclick="editStaff(${user.id}, '${type.toLowerCase()}')" class="bg-yellow-500 text-white px-2 py-1 rounded mr-1">Edit</button>
+                                <button onclick="deleteStaff(${user.id}, '${type.toLowerCase()}')" class="bg-red-500 text-white px-2 py-1 rounded mr-1">Delete</button>
+                                <button onclick="viewStaffAttendance(${user.id}, '${type.toLowerCase()}')" class="bg-blue-500 text-white px-2 py-1 rounded">Attendance</button>
+                            </td>
+                        </tr>`;
+                        table.innerHTML += row;
+                    });
+                }
+            }
+
+            const addStaffBtn = document.getElementById('add-staff-btn');
+            if (addStaffBtn) {
+                addStaffBtn.addEventListener('click', () => addUser('staff'));
+            }
+            const addTeacherBtn = document.getElementById('add-teacher-btn');
+            if (addTeacherBtn) {
+                addTeacherBtn.addEventListener('click', () => addUser('teacher'));
+            }
+
+            function addUser(type) {
+                showModal(`
+                    <h3 class="text-xl mb-4">Add ${type.charAt(0).toUpperCase() + type.slice(1)}</h3>
+                    <form id="user-form">
+                        <input type="text" id="user-name" placeholder="Name" class="border p-2 mb-4 w-full" required>
+                        <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded">Save</button>
+                        <button type="button" onclick="hideModal()" class="bg-gray-500 text-white px-4 py-2 rounded ml-2">Cancel</button>
+                    </form>
+                `);
+                const userForm = document.getElementById('user-form');
+                if (userForm) {
+                    userForm.addEventListener('submit', e => {
+                        e.preventDefault();
+                        const name = document.getElementById('user-name').value;
+                        const array = type === 'staff' ? db.staff : db.teachers;
+                        array.push({
+                            id: db.nextId++,
+                            name,
+                            attendance: {},
+                            leaves: []
+                        });
+                        saveDB();
+                        hideModal();
+                        renderStaff();
+                    });
+                }
+            }
+
+            function editStaff(id, type) {
+                const array = type === 'staff' ? db.staff : db.teachers;
+                const user = array.find(u => u.id === id);
+                if (user) {
+                    showModal(`
+                        <h3 class="text-xl mb-4">Edit ${type.charAt(0).toUpperCase() + type.slice(1)}</h3>
+                        <form id="edit-user-form">
+                            <input type="text" id="edit-user-name" value="${user.name}" class="border p-2 mb-4 w-full" required>
+                            <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded">Save</button>
+                            <button type="button" onclick="hideModal()" class="bg-gray-500 text-white px-4 py-2 rounded ml-2">Cancel</button>
+                        </form>
+                    `);
+                    const editUserForm = document.getElementById('edit-user-form');
+                    if (editUserForm) {
+                        editUserForm.addEventListener('submit', e => {
+                            e.preventDefault();
+                            user.name = document.getElementById('edit-user-name').value;
+                            saveDB();
+                            hideModal();
+                            renderStaff();
+                        });
+                    }
+                }
+            }
+
+            function deleteStaff(id, type) {
+                if (confirm('Delete?')) {
+                    const array = type === 'staff' ? db.staff : db.teachers;
+                    const index = array.findIndex(u => u.id === id);
+                    array.splice(index, 1);
+                    saveDB();
+                    renderStaff();
+                }
+            }
+
+            function viewStaffAttendance(id, type) {
+                const array = type === 'staff' ? db.staff : db.teachers;
+                const user = array.find(u => u.id === id);
+                if (user) {
+                    let attList = Object.entries(user.attendance).map(([date, status]) => `<p>${date}: ${status}</p>`).join('');
+                    showModal(`<h3>Attendance for ${user.name}</h3>${attList}`);
+                }
+            }
+
+            // Mark Staff Attendance
+            const markStaffAttendanceBtn = document.getElementById('mark-staff-attendance-btn');
+            if (markStaffAttendanceBtn) {
+                markStaffAttendanceBtn.addEventListener('click', () => {
+                    const date = document.getElementById('staff-attendance-date').value;
+                    if (!date) return alert('Select date');
+                    let form = '';
+                    [...db.staff, ...db.teachers].forEach(u => {
+                        const type = db.staff.includes(u) ? 'staff' : 'teacher';
+                        form += `<div><label>${u.name} (${type})</label><select id="staff-att-${u.id}-${type}"><option value="present">Present</option><option value="absent">Absent</option></select></div>`;
+                    });
+                    form += `<button onclick="saveStaffAttendance('${date}')">Save</button>`;
+                    const staffAttendanceForm = document.getElementById('staff-attendance-form');
+                    if (staffAttendanceForm) staffAttendanceForm.innerHTML = form;
+                });
+            }
+
+            window.saveStaffAttendance = function(date) {
+                [...db.staff, ...db.teachers].forEach(u => {
+                    const type = db.staff.includes(u) ? 'staff' : 'teacher';
+                    const select = document.getElementById(`staff-att-${u.id}-${type}`);
+                    if (select) u.attendance[date] = select.value;
+                });
+                saveDB();
+                const staffAttendanceForm = document.getElementById('staff-attendance-form');
+                if (staffAttendanceForm) staffAttendanceForm.innerHTML = '';
+            };
+
+            // Admission System
+            const admissionForm = document.getElementById('admission-form');
+            if (admissionForm) {
+                admissionForm.addEventListener('submit', e => {
+                    e.preventDefault();
+                    const name = document.getElementById('adm-name').value;
+                    const fatherName = document.getElementById('adm-father-name').value;
+                    const address = document.getElementById('adm-address').value;
+                    const mobile = document.getElementById('adm-mobile').value;
+                    const lastSchool = document.getElementById('adm-last-school').value;
+                    const cls = document.getElementById('adm-class').value;
+                    const email = document.getElementById('adm-email').value;
+                    const admFee = parseFloat(document.getElementById('adm-fee').value) || 0;
+                    if (!name || !cls || !email) return alert('Fill required fields');
+                    db.admissions.push({
+                        id: db.nextId++,
+                        name,
+                        fatherName,
+                        address,
+                        mobile,
+                        lastSchool,
+                        class: cls,
+                        email,
+                        admFee,
+                        status: 'pending'
+                    });
+                    saveDB();
+                    renderAdmissions();
+                    e.target.reset();
+                });
+            }
+
+            function renderAdmissions() {
+                const table = document.getElementById('admission-table');
+                if (table) {
+                    table.innerHTML = '';
+                    db.admissions.forEach(adm => {
+                        const row = `<tr>
+                            <td class="p-2">${adm.id}</td>
+                            <td class="p-2">${adm.name}</td>
+                            <td class="p-2">${adm.class}</td>
+                            <td class="p-2">${adm.status}</td>
+                            <td class="p-2">
+                                <button onclick="approveAdmission(${adm.id})" class="bg-green-500 text-white px-2 py-1 rounded mr-1">Approve</button>
+                                <button onclick="rejectAdmission(${adm.id})" class="bg-red-500 text-white px-2 py-1 rounded">Reject</button>
+                                <button onclick="viewAdmissionDetails(${adm.id})" class="bg-blue-500 text-white px-2 py-1 rounded">View Details</button>
+                            </td>
+                        </tr>`;
+                        table.innerHTML += row;
+                    });
+                }
+            }
+
+            window.viewAdmissionDetails = function(id) {
+                const adm = db.admissions.find(a => a.id === id);
+                if (adm) {
+                    showModal(`
+                        <h3>Admission Details for ${adm.name}</h3>
+                        <p>Father's Name: ${adm.fatherName}</p>
+                        <p>Address: ${adm.address}</p>
+                        <p>Mobile: ${adm.mobile}</p>
+                        <p>Last School: ${adm.lastSchool}</p>
+                        <p>Class: ${adm.class}</p>
+                        <p>Email: ${adm.email}</p>
+                        <p>Admission Fee Paid: $${adm.admFee}</p>
+                    `);
+                }
+            }
+
+            window.approveAdmission = function(id) {
+                const adm = db.admissions.find(a => a.id === id);
+                if (adm) {
+                    adm.status = 'approved';
+                    const today = new Date().toISOString().split('T')[0];
+                    db.students.push({
+                        id: db.nextId++,
+                        name: adm.name,
+                        class: adm.class,
+                        rollNo: '',
+                        section: '',
+                        classTeacher: '',
+                        attendance: {},
+                        fees: { total: 10000, paid: adm.admFee, payments: adm.admFee > 0 ? [{ date: today, amount: adm.admFee }] : [] },
+                        courses: [],
+                        busRoute: null
+                    });
+                    saveDB();
+                    renderAdmissions();
+                }
+            }
+
+            window.rejectAdmission = function(id) {
+                const adm = db.admissions.find(a => a.id === id);
+                if (adm) {
+                    adm.status = 'rejected';
+                    saveDB();
+                    renderAdmissions();
+                }
+            }
+
+            // Fee Management
+            function renderFees() {
+                const table = document.getElementById('fee-table');
+                if (table) {
+                    table.innerHTML = '';
+                    db.students.forEach(student => {
+                        const pending = student.fees.total - student.fees.paid;
+                        const row = `<tr>
+                            <td class="p-2">${student.id}</td>
+                            <td class="p-2">${student.name}</td>
+                            <td class="p-2">$${student.fees.total}</td>
+                            <td class="p-2">$${student.fees.paid}</td>
+                            <td class="p-2">$${pending}</td>
+                            <td class="p-2">
+                                <button onclick="generateReceipt(${student.id})" class="bg-blue-500 text-white px-2 py-1 rounded">Receipt</button>
+                                ${pending > 0 ? '<span class="text-red-500 ml-2">Pending</span>' : ''}
+                            </td>
+                        </tr>`;
+                        table.innerHTML += row;
+                    });
+                }
+
+                const feeSelect = document.getElementById('fee-student-id');
+                if (feeSelect) {
+                    feeSelect.innerHTML = db.students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+                }
+            }
+
+            const payFeeBtn = document.getElementById('pay-fee-btn');
+            if (payFeeBtn) {
+                payFeeBtn.addEventListener('click', () => {
+                    const id = parseInt(document.getElementById('fee-student-id').value);
+                    const amount = parseFloat(document.getElementById('fee-amount').value);
+                    const student = db.students.find(s => s.id === id);
+                    if (student) {
+                        student.fees.paid += amount;
+                        student.fees.payments.push({ date: new Date().toISOString().split('T')[0], amount });
+                        saveDB();
+                        renderFees();
+                        alert('Payment recorded');
+                    }
+                });
+            }
+
+            window.generateReceipt = function(id) {
+                const student = db.students.find(s => s.id === id);
+                if (student) {
+                    let payList = student.fees.payments.map(p => `<p>${p.date}: $${p.amount}</p>`).join('');
+                    showModal(`<h3>Receipt for ${student.name}</h3><p>Total: $${student.fees.total}</p><p>Paid: $${student.fees.paid}</p><p>Pending: $${student.fees.total - student.fees.paid}</p><h4>Payments:</h4>${payList}`);
+                }
+            }
+
+            const generateReportBtn = document.getElementById('generate-report-btn');
+            if (generateReportBtn) {
+                generateReportBtn.addEventListener('click', () => {
+                    let report = '<table class="w-full"><thead><tr><th>Student</th><th>Total</th><th>Paid</th><th>Pending</th></tr></thead><tbody>';
+                    let totalTotal = 0, totalPaid = 0;
+                    db.students.forEach(s => {
+                        const pending = s.fees.total - s.fees.paid;
+                        report += `<tr><td>${s.name}</td><td>$${s.fees.total}</td><td>$${s.fees.paid}</td><td>$${pending}</td></tr>`;
+                        totalTotal += s.fees.total;
+                        totalPaid += s.fees.paid;
+                    });
+                    report += `</tbody><tfoot><tr><td>Total</td><td>$${totalTotal}</td><td>$${totalPaid}</td><td>$${totalTotal - totalPaid}</td></tr></tfoot></table>`;
+                    const feeReport = document.getElementById('fee-report');
+                    if (feeReport) feeReport.innerHTML = report;
+                });
+            }
+
+            // Leave Management
+            const leaveForm = document.getElementById('leave-form');
+            if (leaveForm) {
+                leaveForm.addEventListener('submit', e => {
+                    e.preventDefault();
+                    const type = document.getElementById('leave-type').value;
+                    const userId = parseInt(document.getElementById('leave-user-id').value);
+                    const fromDate = document.getElementById('leave-from').value;
+                    const toDate = document.getElementById('leave-to').value;
+                    const reason = document.getElementById('leave-reason').value;
+                    db.leaves.push({
+                        id: db.nextId++,
+                        type,
+                        userId,
+                        fromDate,
+                        toDate,
+                        reason,
+                        status: 'pending'
+                    });
+                    saveDB();
+                    renderLeaves();
+                    e.target.reset();
+                });
+            }
+
+            function renderLeaves() {
+                const table = document.getElementById('leave-table');
+                if (table) {
+                    table.innerHTML = '';
+                    db.leaves.forEach(leave => {
+                        const row = `<tr>
+                            <td class="p-2">${leave.id}</td>
+                            <td class="p-2">${leave.type}</td>
+                            <td class="p-2">${getUserName(leave.type, leave.userId)}</td>
+                            <td class="p-2">${leave.fromDate}</td>
+                            <td class="p-2">${leave.toDate}</td>
+                            <td class="p-2">${leave.status}</td>
+                            <td class="p-2">
+                                <button onclick="approveLeave(${leave.id})" class="bg-green-500 text-white px-2 py-1 rounded mr-1">Approve</button>
+                                <button onclick="rejectLeave(${leave.id})" class="bg-red-500 text-white px-2 py-1 rounded">Reject</button>
+                            </td>
+                        </tr>`;
+                        table.innerHTML += row;
+                    });
+                }
+
+                const typeSelect = document.getElementById('leave-type');
+                const userSelect = document.getElementById('leave-user-id');
+                if (typeSelect && userSelect) {
+                    typeSelect.addEventListener('change', () => {
+                        const type = typeSelect.value;
+                        const users = type === 'student' ? db.students : type === 'teacher' ? db.teachers : db.staff;
+                        userSelect.innerHTML = users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+                    });
+                    typeSelect.dispatchEvent(new Event('change'));
+                }
+            }
+
+            window.approveLeave = function(id) {
+                const leave = db.leaves.find(l => l.id === id);
+                if (leave) {
+                    leave.status = 'approved';
+                    saveDB();
+                    renderLeaves();
+                }
+            }
+
+            window.rejectLeave = function(id) {
+                const leave = db.leaves.find(l => l.id === id);
+                if (leave) {
+                    leave.status = 'rejected';
+                    saveDB();
+                    renderLeaves();
+                }
+            }
+
+            // Transport Management
+            function renderTransport() {
+                const table = document.getElementById('bus-table');
+                if (table) {
+                    table.innerHTML = '';
+                    db.buses.forEach(bus => {
+                        const studentCount = bus.students.length;
+                        const row = `<tr>
+                            <td class="p-2">${bus.id}</td>
+                            <td class="p-2">${bus.route}</td>
+                            <td class="p-2">${studentCount}</td>
+                            <td class="p-2">
+                                <button onclick="editBus(${bus.id})" class="bg-yellow-500 text-white px-2 py-1 rounded mr-1">Edit</button>
+                                <button onclick="deleteBus(${bus.id})" class="bg-red-500 text-white px-2 py-1 rounded">Delete</button>
+                            </td>
+                        </tr>`;
+                        table.innerHTML += row;
+                    });
+                }
+
+                const busSelect = document.getElementById('assign-bus-id');
+                const studentSelect = document.getElementById('assign-student-id');
+                if (busSelect && studentSelect) {
+                    busSelect.innerHTML = db.buses.map(b => `<option value="${b.id}">${b.route}</option>`).join('');
+                    studentSelect.innerHTML = db.students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+                }
+            }
+
+            const addBusBtn = document.getElementById('add-bus-btn');
+            if (addBusBtn) {
+                addBusBtn.addEventListener('click', () => {
+                    showModal(`
+                        <h3 class="text-xl mb-4">Add Bus Route</h3>
+                        <form id="bus-form">
+                            <input type="text" id="bus-route" placeholder="Route Name" class="border p-2 mb-4 w-full" required>
+                            <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded">Save</button>
+                            <button type="button" onclick="hideModal()" class="bg-gray-500 text-white px-4 py-2 rounded ml-2">Cancel</button>
+                        </form>
+                    `);
+                    const busForm = document.getElementById('bus-form');
+                    if (busForm) {
+                        busForm.addEventListener('submit', e => {
+                            e.preventDefault();
+                            const route = document.getElementById('bus-route').value;
+                            db.buses.push({
+                                id: db.nextId++,
+                                route,
+                                students: []
+                            });
+                            saveDB();
+                            hideModal();
+                            renderTransport();
+                        });
+                    }
+                });
+            }
+
+            function editBus(id) {
+                const bus = db.buses.find(b => b.id === id);
+                if (bus) {
+                    showModal(`
+                        <h3 class="text-xl mb-4">Edit Bus Route</h3>
+                        <form id="edit-bus-form">
+                            <input type="text" id="edit-bus-route" value="${bus.route}" class="border p-2 mb-4 w-full" required>
+                            <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded">Save</button>
+                            <button type="button" onclick="hideModal()" class="bg-gray-500 text-white px-4 py-2 rounded ml-2">Cancel</button>
+                        </form>
+                    `);
+                    const editBusForm = document.getElementById('edit-bus-form');
+                    if (editBusForm) {
+                        editBusForm.addEventListener('submit', e => {
+                            e.preventDefault();
+                            bus.route = document.getElementById('edit-bus-route').value;
+                            saveDB();
+                            hideModal();
+                            renderTransport();
+                        });
+                    }
+                }
+            }
+
+            function deleteBus(id) {
+                if (confirm('Delete bus route?')) {
+                    db.buses = db.buses.filter(b => b.id !== id);
+                    db.students.forEach(s => { if (s.busRoute === id) s.busRoute = null; });
+                    saveDB();
+                    renderTransport();
+                }
+            }
+
+            const assignBusBtn = document.getElementById('assign-bus-btn');
+            if (assignBusBtn) {
+                assignBusBtn.addEventListener('click', () => {
+                    const busId = parseInt(document.getElementById('assign-bus-id').value);
+                    const studentId = parseInt(document.getElementById('assign-student-id').value);
+                    const bus = db.buses.find(b => b.id === busId);
+                    const student = db.students.find(s => s.id === studentId);
+                    if (bus && student && !bus.students.includes(studentId)) {
+                        bus.students.push(studentId);
+                        student.busRoute = busId;
+                        saveDB();
+                        renderTransport();
+                        alert('Assigned');
+                    } else {
+                        alert('Already assigned or invalid selection');
+                    }
+                });
+            }
+
+            // Initial Render
+            renderDashboard();
+        });
+
+        // Sidebar toggle for mobile
+    const menuBtn = document.getElementById("menu-btn");
+    const sidebar = document.getElementById("sidebar");
+
+    menuBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("-translate-x-full");
+    })
+    </script>
+</body>
+</html>
